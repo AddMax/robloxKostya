@@ -98,6 +98,72 @@ TestKit.group("IncomeMath.duplicateSellPrice", function()
 	end)
 end)
 
+TestKit.group("IncomeMath.objectUpgradeCost", function()
+	TestKit.test(
+		"первое улучшение: сумма ресурсов цены × 20 Coins",
+		function()
+			TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 1), 200)
+			TestKit.equal(IncomeMath.objectUpgradeCost("Bush", 1), 100)
+			TestKit.equal(IncomeMath.objectUpgradeCost("Pond", 1), 500)
+		end
+	)
+
+	TestKit.test(
+		"каждый следующий уровень дороже в 2,5 раза с округлением вверх",
+		function()
+			TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 2), 500)
+			TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 3), 1250)
+			TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 4), 3125)
+			TestKit.equal(IncomeMath.objectUpgradeCost("Pond", 4), 7813)
+		end
+	)
+
+	TestKit.test("на максимальном уровне и выше — nil", function()
+		TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 5), nil)
+		TestKit.equal(IncomeMath.objectUpgradeCost("Tree", 99), nil)
+		TestKit.equal(IncomeMath.objectUpgradeCost("Cave", 3), nil)
+		TestKit.equal(IncomeMath.objectUpgradeCost("Tree", math.huge), nil)
+	end)
+
+	TestKit.test("объект с одним уровнем не улучшается", function()
+		TestKit.equal(IncomeMath.objectUpgradeCost("Campfire", 1), nil)
+		TestKit.equal(IncomeMath.objectUpgradeCost("Trash", 1), nil)
+	end)
+
+	TestKit.test("неизвестный объект — nil", function()
+		TestKit.equal(IncomeMath.objectUpgradeCost("Spaceship", 1), nil)
+	end)
+
+	TestKit.test(
+		"уровень ниже первого и NaN считаются первым",
+		function()
+			for _, level in { 0, -3, NAN } do
+				TestKit.equal(
+					IncomeMath.objectUpgradeCost("Tree", level),
+					200,
+					`уровень {level}`
+				)
+			end
+		end
+	)
+
+	TestKit.test(
+		"улучшение никогда не бесплатное, цена растёт с уровнем",
+		function()
+			for objectId, config in Objects do
+				local previous = 0
+				for level = 1, config.maxLevel - 1 do
+					local cost = IncomeMath.objectUpgradeCost(objectId, level)
+					TestKit.isFinite(cost, `{objectId}, уровень {level}`)
+					TestKit.isTrue(cost > previous, `{objectId}, уровень {level}`)
+					TestKit.isTrue(cost <= Economy.MAX_COINS, `{objectId}, уровень {level}`)
+					previous = cost
+				end
+			end
+		end
+	)
+end)
+
 TestKit.group("IncomeMath.objectCost", function()
 	TestKit.test("первый объект стоит базовую цену", function()
 		TestKit.same(IncomeMath.objectCost("Tree", 0), { Seeds = 10 })

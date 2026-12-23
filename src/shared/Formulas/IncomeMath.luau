@@ -59,4 +59,24 @@ function IncomeMath.objectCost(objectId: string, ownedCount: number): Types.Reso
 	return cost
 end
 
+-- Цена улучшения объекта с уровня level на следующий, в Coins.
+-- nil — объект неизвестен или уровень уже максимальный. Уровень ниже первого считается первым.
+function IncomeMath.objectUpgradeCost(objectId: string, level: number): number?
+	local config = Objects[objectId]
+	if not config then
+		return nil
+	end
+	local safeLevel = safeClamp(level, 1, config.maxLevel)
+	if safeLevel >= config.maxLevel then
+		return nil
+	end
+
+	local resourceTotal = 0
+	for _, amount in config.cost do
+		resourceTotal += amount
+	end
+	local growth = Economy.OBJECT_UPGRADE_COST_GROWTH ^ (safeLevel - 1)
+	return math.ceil(resourceTotal * Economy.OBJECT_UPGRADE_COINS_PER_RESOURCE * growth)
+end
+
 return IncomeMath

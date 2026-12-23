@@ -20,6 +20,13 @@ return deepFreeze({
 	OBJECT_COST_GROWTH = 1.3,
 	MAX_OBJECTS = 200,
 
+	-- Улучшение объекта за Coins. Цена перехода с уровня N на N+1:
+	-- сумма ресурсов базовой цены объекта × OBJECT_UPGRADE_COINS_PER_RESOURCE
+	-- × OBJECT_UPGRADE_COST_GROWTH ^ (N − 1).
+	-- Числа предварительные: симулятор улучшения не моделирует, см. docs/BALANCE.md.
+	OBJECT_UPGRADE_COINS_PER_RESOURCE = 20,
+	OBJECT_UPGRADE_COST_GROWTH = 2.5,
+
 	-- Существа
 	EQUIP_SLOTS = 3,
 	INVENTORY_CAP = 100,

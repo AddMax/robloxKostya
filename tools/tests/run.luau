@@ -8,6 +8,7 @@ local TestKit = require("./TestKit")
 require("./EcosystemMath.spec")
 require("./SpawnMath.spec")
 require("./IncomeMath.spec")
+require("./PlacementMath.spec")
 require("./Configs.spec")
 require("./Network.spec")
 

@@ -5,6 +5,7 @@ local Creatures = require("../../src/shared/Configs/Creatures")
 local Economy = require("../../src/shared/Configs/Economy")
 local EcosystemConfig = require("../../src/shared/Configs/Ecosystem")
 local Objects = require("../../src/shared/Configs/Objects")
+local PlotConfig = require("../../src/shared/Configs/Plot")
 local SpawnConfig = require("../../src/shared/Configs/Spawn")
 local TestKit = require("./TestKit")
 
@@ -29,6 +30,7 @@ TestKit.group("Конфиги: общее", function()
 					Economy = Economy,
 					Ecosystem = EcosystemConfig,
 					Objects = Objects,
+					Plot = PlotConfig,
 					Spawn = SpawnConfig,
 				}
 			do
@@ -147,6 +149,28 @@ TestKit.group("Конфиги: Objects", function()
 	)
 
 	TestKit.test(
+		"размер на сетке — целое число клеток не меньше 1",
+		function()
+			for id, config in Objects do
+				for _, cells in { config.size.x, config.size.z } do
+					TestKit.isTrue(cells >= 1 and cells % 1 == 0, id)
+				end
+			end
+		end
+	)
+
+	TestKit.test("объект помещается в зону биома", function()
+		for id, config in Objects do
+			local largest = math.max(config.size.x, config.size.z) * PlotConfig.GRID_SIZE
+			for biomeId, biome in Biomes do
+				local bounds = biome.bounds
+				TestKit.isTrue(largest <= bounds.maxX - bounds.minX, `{id} в {biomeId}`)
+				TestKit.isTrue(largest <= bounds.maxZ - bounds.minZ, `{id} в {biomeId}`)
+			end
+		end
+	end)
+
+	TestKit.test(
 		"стартовые объекты существуют и стоят в стартовом биоме",
 		function()
 			for _, id in EcosystemConfig.STARTER_OBJECTS do
@@ -180,6 +204,51 @@ TestKit.group("Конфиги: Biomes", function()
 			TestKit.equal(byOrder[1], 0)
 			for order = 2, #byOrder do
 				TestKit.isTrue(byOrder[order] > byOrder[order - 1], `биом №{order}`)
+			end
+		end
+	)
+
+	TestKit.test(
+		"границы зон непустые и кратны шагу сетки",
+		function()
+			TestKit.isTrue(PlotConfig.GRID_SIZE > 0)
+			for id, config in Biomes do
+				local bounds = config.bounds
+				TestKit.isTrue(bounds.minX < bounds.maxX and bounds.minZ < bounds.maxZ, id)
+				for _, edge in { bounds.minX, bounds.maxX, bounds.minZ, bounds.maxZ } do
+					TestKit.equal(edge % PlotConfig.GRID_SIZE, 0, id)
+				end
+			end
+		end
+	)
+
+	TestKit.test("зоны биомов не пересекаются", function()
+		for firstId, first in Biomes do
+			for secondId, second in Biomes do
+				if firstId < secondId then
+					local a, b = first.bounds, second.bounds
+					local overlapsX = a.minX < b.maxX and b.minX < a.maxX
+					local overlapsZ = a.minZ < b.maxZ and b.minZ < a.maxZ
+					TestKit.isFalse(overlapsX and overlapsZ, `{firstId} и {secondId}`)
+				end
+			end
+		end
+	end)
+
+	TestKit.test(
+		"каждый следующий биом граничит с предыдущим стороной",
+		function()
+			local byOrder = {}
+			for id, config in Biomes do
+				byOrder[config.order] = { id = id, bounds = config.bounds }
+			end
+			for order = 2, #byOrder do
+				local a, b = byOrder[order - 1].bounds, byOrder[order].bounds
+				local sharedX = math.min(a.maxX, b.maxX) - math.max(a.minX, b.minX)
+				local sharedZ = math.min(a.maxZ, b.maxZ) - math.max(a.minZ, b.minZ)
+				local touchesByX = (a.maxX == b.minX or b.maxX == a.minX) and sharedZ > 0
+				local touchesByZ = (a.maxZ == b.minZ or b.maxZ == a.minZ) and sharedX > 0
+				TestKit.isTrue(touchesByX or touchesByZ, byOrder[order].id)
 			end
 		end
 	)

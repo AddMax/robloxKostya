@@ -1,5 +1,6 @@
 -- Тесты описания сети и проверки payload.
 
+local Biomes = require("../../src/shared/Configs/Biomes")
 local Network = require("../../src/shared/Network")
 local checkPayload = require("../../src/shared/Util/checkPayload")
 local TestKit = require("./TestKit")
@@ -76,6 +77,18 @@ TestKit.group("Network: описание", function()
 						TestKit.equal(field.kind, "boolean", label)
 					end
 				end
+			end
+		end
+	)
+
+	TestKit.test(
+		"диапазон координат PlaceObject покрывает весь участок",
+		function()
+			local fields = Network.Actions.PlaceObject.fields
+			for id, config in Biomes do
+				local bounds = config.bounds
+				TestKit.isTrue(fields.x.min <= bounds.minX and bounds.maxX <= fields.x.max, id)
+				TestKit.isTrue(fields.z.min <= bounds.minZ and bounds.maxZ <= fields.z.max, id)
 			end
 		end
 	)

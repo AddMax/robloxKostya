@@ -22,10 +22,18 @@ export type CreatureConfig = {
 	baseIncome: number,
 }
 
+-- Размер объекта на сетке участка, в клетках
+export type GridSize = { x: number, z: number }
+
+-- Прямоугольник на участке в studs относительно его начала.
+-- Нижние границы включены, верхние — нет.
+export type Bounds = { minX: number, maxX: number, minZ: number, maxZ: number }
+
 export type ObjectConfig = {
 	cost: ResourceMap,
 	effect: { [Param]: number },
 	maxLevel: number,
+	size: GridSize,
 	-- Биом, который должен быть открыт, чтобы объект можно было поставить
 	biome: BiomeId,
 	-- false — объект появляется только игровыми событиями (мусор)
@@ -35,6 +43,7 @@ export type ObjectConfig = {
 export type BiomeConfig = {
 	order: number,
 	price: number,
+	bounds: Bounds,
 }
 
 -- Объект на участке в том объёме, который нужен формулам
@@ -45,7 +54,8 @@ export type PlacedObject = {
 
 export type OpenBiomes = { [BiomeId]: boolean }
 
--- Объект в профиле игрока. x и z — в studs относительно начала участка,
+-- Объект в профиле игрока. x и z — угол занимаемой области с наименьшими координатами,
+-- в studs относительно начала участка и кратно шагу сетки.
 -- rot — число четвертей оборота от 0 до 3. Высота в профиле не хранится.
 export type SavedObject = {
 	uid: string,
