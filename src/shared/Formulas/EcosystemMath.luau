@@ -4,18 +4,20 @@
 local Types = require("../Types")
 local EcosystemConfig = require("../Configs/Ecosystem")
 local Objects = require("../Configs/Objects")
+local safeClamp = require("../Util/safeClamp")
 
 local EcosystemMath = {}
 
 -- Параметры участка по списку стоящих на нём объектов.
--- Объекты неизвестного типа пропускаются.
+-- Объекты неизвестного типа пропускаются; уровень ограничивается диапазоном от 1 до maxLevel.
 function EcosystemMath.compute(objects: { Types.PlacedObject }): Types.EcosystemParams
 	local params: Types.EcosystemParams = table.clone(EcosystemConfig.BASE)
 
 	for _, object in objects do
 		local config = Objects[object.type]
 		if config then
-			local levelFactor = 1 + EcosystemConfig.LEVEL_EFFECT_STEP * (object.level - 1)
+			local level = safeClamp(object.level, 1, config.maxLevel)
+			local levelFactor = 1 + EcosystemConfig.LEVEL_EFFECT_STEP * (level - 1)
 			for param, amount in config.effect do
 				params[param] += amount * levelFactor
 			end
@@ -23,7 +25,7 @@ function EcosystemMath.compute(objects: { Types.PlacedObject }): Types.Ecosystem
 	end
 
 	for param, value in params do
-		params[param] = math.clamp(value, EcosystemConfig.PARAM_MIN, EcosystemConfig.PARAM_MAX)
+		params[param] = safeClamp(value, EcosystemConfig.PARAM_MIN, EcosystemConfig.PARAM_MAX)
 	end
 	return params
 end

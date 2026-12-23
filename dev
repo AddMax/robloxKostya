@@ -29,6 +29,10 @@ sim)
 	need_image
 	run "$IMAGE" lune run tools/balance_sim/main "$@"
 	;;
+test)
+	need_image
+	run "$IMAGE" lune run tools/tests/run
+	;;
 fmt)
 	need_image
 	run "$IMAGE" stylua src tools
@@ -56,8 +60,9 @@ sh)
 
   image                    собрать образ с инструментами
   sim [прогоны] [минуты]   симулятор баланса (по умолчанию 300 прогонов по 180 минут)
+  test                     тесты формул, конфигов и описания сети
   fmt                      отформатировать код (StyLua)
-  check                    форматирование, линтер, проверка типов
+  check                    форматирование, линтер, проверка типов, тесты
   build                    собрать build/ReverseIsland.rbxl
   serve                    Rojo-сервер для плагина Studio (порт 34872)
   sh                       оболочка внутри контейнера

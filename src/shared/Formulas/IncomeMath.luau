@@ -5,28 +5,33 @@ local Types = require("../Types")
 local Creatures = require("../Configs/Creatures")
 local Objects = require("../Configs/Objects")
 local Economy = require("../Configs/Economy")
+local safeClamp = require("../Util/safeClamp")
 
 local IncomeMath = {}
 
 -- Доход существа в Coins в секунду. Для неизвестного вида — 0.
 -- Редкость отдельным множителем не учитывается: она уже заложена в baseIncome.
+-- Уровень ограничивается диапазоном от 1 до максимального, перерождения — снизу нулём.
 function IncomeMath.creatureIncome(creatureId: string, level: number, rebirths: number): number
 	local config = Creatures[creatureId]
 	if not config then
 		return 0
 	end
-	local levelFactor = 1 + Economy.CREATURE_LEVEL_INCOME_STEP * (level - 1)
-	local rebirthFactor = 1 + Economy.REBIRTH_INCOME_STEP * rebirths
+	local safeLevel = safeClamp(level, 1, Economy.CREATURE_MAX_LEVEL)
+	local safeRebirths = safeClamp(rebirths, 0, math.huge)
+	local levelFactor = 1 + Economy.CREATURE_LEVEL_INCOME_STEP * (safeLevel - 1)
+	local rebirthFactor = 1 + Economy.REBIRTH_INCOME_STEP * safeRebirths
 	return config.baseIncome * levelFactor * rebirthFactor
 end
 
 -- Сколько дубликатов нужно, чтобы поднять существо с уровня level на следующий.
--- nil — уровень максимальный.
+-- nil — уровень максимальный. Уровень ниже первого считается первым.
 function IncomeMath.duplicatesForNextLevel(level: number): number?
-	if level >= Economy.CREATURE_MAX_LEVEL then
+	local safeLevel = safeClamp(level, 1, Economy.CREATURE_MAX_LEVEL)
+	if safeLevel >= Economy.CREATURE_MAX_LEVEL then
 		return nil
 	end
-	return level
+	return safeLevel
 end
 
 -- Сколько Coins даёт продажа лишнего дубликата.
@@ -39,13 +44,14 @@ function IncomeMath.duplicateSellPrice(creatureId: string): number
 end
 
 -- Цена установки объекта, если на участке уже стоит ownedCount объектов этого типа.
--- nil — объект неизвестен или не продаётся.
+-- nil — объект неизвестен или не продаётся. ownedCount ограничивается диапазоном
+-- от 0 до лимита объектов, чтобы цена всегда была конечным числом.
 function IncomeMath.objectCost(objectId: string, ownedCount: number): Types.ResourceMap?
 	local config = Objects[objectId]
 	if not config or not config.purchasable then
 		return nil
 	end
-	local growth = Economy.OBJECT_COST_GROWTH ^ math.max(ownedCount, 0)
+	local growth = Economy.OBJECT_COST_GROWTH ^ safeClamp(ownedCount, 0, Economy.MAX_OBJECTS)
 	local cost: Types.ResourceMap = {}
 	for resource, amount in config.cost do
 		cost[resource] = math.ceil(amount * growth)

@@ -45,4 +45,106 @@ export type PlacedObject = {
 
 export type OpenBiomes = { [BiomeId]: boolean }
 
+-- Объект в профиле игрока. x и z — в studs относительно начала участка,
+-- rot — число четвертей оборота от 0 до 3. Высота в профиле не хранится.
+export type SavedObject = {
+	uid: string,
+	type: string,
+	x: number,
+	z: number,
+	rot: number,
+	level: number,
+}
+
+-- Прирученное существо в профиле игрока. Редкость и доход берутся из конфига по type.
+export type OwnedCreature = {
+	uid: string,
+	type: string,
+	level: number,
+	equipped: boolean,
+}
+
+-- Дикое существо на участке. В профиль не попадает.
+-- expiresAt — серверное время, после которого существо уходит.
+export type WildCreature = {
+	uid: string,
+	type: string,
+	x: number,
+	z: number,
+	expiresAt: number,
+}
+
+export type DailyState = {
+	lastClaimDay: number,
+	streak: number,
+}
+
+export type QuestState = {
+	progress: number,
+	isClaimed: boolean,
+}
+
+export type SettingKey = "sound" | "music" | "advisor"
+export type Settings = { [SettingKey]: boolean }
+
+export type PlayerStats = {
+	playTime: number,
+}
+
+-- Профиль игрока в том виде, в каком он сохраняется. Только сериализуемые значения.
+export type PlayerData = {
+	Version: number,
+	Coins: number,
+	Gems: number,
+	Resources: ResourceMap,
+	Objects: { SavedObject },
+	Creatures: { OwnedCreature },
+	Biomes: { BiomeId },
+	Rebirths: number,
+	Daily: DailyState,
+	Quests: { [string]: QuestState },
+	Settings: Settings,
+	-- Последние идентификаторы покупок за Robux, чтобы товар не выдался дважды
+	PurchaseIds: { string },
+	Stats: PlayerStats,
+}
+
+-- Действия, которые клиент может запросить через канал Action
+export type ActionName =
+	"PlaceObject"
+	| "UpgradeObject"
+	| "RemoveObject"
+	| "CollectResource"
+	| "TameCreature"
+	| "EquipCreature"
+	| "UnequipCreature"
+	| "MergeCreatures"
+	| "SellCreature"
+	| "OpenBiome"
+	| "Rebirth"
+	| "ClaimDaily"
+	| "ClaimQuest"
+	| "SetSetting"
+	| "RequestAdvice"
+
+-- Описание одного поля payload. min и max — для integer, maxLength — для string.
+export type PayloadField = {
+	kind: "string" | "integer" | "boolean",
+	min: number?,
+	max: number?,
+	maxLength: number?,
+}
+export type PayloadFields = { [string]: PayloadField }
+
+-- Лимит частоты: не больше count запросов за perSeconds секунд
+export type RateLimit = {
+	count: number,
+	perSeconds: number,
+}
+
+export type ActionSpec = {
+	fields: PayloadFields,
+	rate: RateLimit,
+}
+
 return {}

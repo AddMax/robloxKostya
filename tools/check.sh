@@ -25,6 +25,7 @@ step "Типы (luau-lsp)" luau-lsp analyze \
 	--sourcemap=sourcemap.json \
 	--ignore="tools/**" \
 	src
+step "Тесты (Lune)" lune run tools/tests/run
 
 if [ "$failed" -ne 0 ]; then
 	echo "Проверки не пройдены"

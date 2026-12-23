@@ -6,6 +6,7 @@ local Types = require("../Types")
 local Creatures = require("../Configs/Creatures")
 local SpawnConfig = require("../Configs/Spawn")
 local EcosystemMath = require("./EcosystemMath")
+local safeClamp = require("../Util/safeClamp")
 
 export type EligibleByRarity = { [Types.Rarity]: { string } }
 
@@ -22,7 +23,7 @@ table.sort(sortedCreatureIds)
 function SpawnMath.spawnChance(attractiveness: number): number
 	local chance = SpawnConfig.SPAWN_CHANCE_BASE
 		+ SpawnConfig.SPAWN_CHANCE_PER_ATTRACTIVENESS * attractiveness
-	return math.clamp(chance, 0, SpawnConfig.SPAWN_CHANCE_MAX)
+	return safeClamp(chance, 0, SpawnConfig.SPAWN_CHANCE_MAX)
 end
 
 -- true, если вид может прийти: открыт хотя бы один его биом и выполнены требования.
@@ -73,8 +74,8 @@ function SpawnMath.rarityWeight(rarity: Types.Rarity, commonStreak: number): num
 	if rarity == "Common" then
 		return weight
 	end
-	local pity = math.min(1 + SpawnConfig.PITY_STEP * commonStreak, SpawnConfig.PITY_MAX)
-	return weight * pity
+	local pity = 1 + SpawnConfig.PITY_STEP * safeClamp(commonStreak, 0, math.huge)
+	return weight * math.min(pity, SpawnConfig.PITY_MAX)
 end
 
 -- Выбирает вид существа. rollRarity и rollCreature — случайные числа из [0, 1).
