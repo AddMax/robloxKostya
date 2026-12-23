@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Запуск инструментов проекта в Docker. Справка: ./dev help
+set -euo pipefail
+
+cd "$(dirname "$0")"
+IMAGE="reverse-island-dev"
+
+# Сеть хоста: мост Docker на части машин не даёт контейнеру выйти в интернет,
+# а инструментам нужно скачивать определения типов и зависимости.
+run() {
+	docker run --rm --network=host --user "$(id -u):$(id -g)" -v "$PWD":/app -w /app "$@"
+}
+
+need_image() {
+	if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+		echo "Образ не собран, собираю..." >&2
+		docker build --network=host -t "$IMAGE" -f docker/Dockerfile .
+	fi
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+image)
+	docker build --network=host -t "$IMAGE" -f docker/Dockerfile .
+	;;
+sim)
+	need_image
+	run "$IMAGE" lune run tools/balance_sim/main "$@"
+	;;
+fmt)
+	need_image
+	run "$IMAGE" stylua src tools
+	;;
+check)
+	need_image
+	run "$IMAGE" bash tools/check.sh
+	;;
+build)
+	need_image
+	mkdir -p build
+	run "$IMAGE" rojo build default.project.json -o build/ReverseIsland.rbxl
+	;;
+serve)
+	need_image
+	run "$IMAGE" rojo serve default.project.json --address 0.0.0.0 --port 34872
+	;;
+sh)
+	need_image
+	run -it "$IMAGE" bash
+	;;
+*)
+	cat <<'HELP'
+Использование: ./dev <команда>
+
+  image                    собрать образ с инструментами
+  sim [прогоны] [минуты]   симулятор баланса (по умолчанию 300 прогонов по 180 минут)
+  fmt                      отформатировать код (StyLua)
+  check                    форматирование, линтер, проверка типов
+  build                    собрать build/ReverseIsland.rbxl
+  serve                    Rojo-сервер для плагина Studio (порт 34872)
+  sh                       оболочка внутри контейнера
+HELP
+	;;
+esac

@@ -1,0 +1,20 @@
+# Сборка и зависимости
+/build/
+/Packages/
+/ServerPackages/
+/sourcemap.json
+/globalTypes.d.luau
+/roblox.yml
+
+# Результаты симулятора
+/tools/balance_sim/out/
+
+# Roblox Studio
+*.rbxl.lock
+*.rbxlx.lock
+
+# Blender
+/tools/blender/exports/
+
+# Системное
+.DS_Store
