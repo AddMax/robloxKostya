@@ -2,7 +2,7 @@
 -- строковые пути require должны находить соседние модули.
 -- Как запустить: открыть build/ReverseIsland.rbxl в Studio (или подключиться через Rojo),
 -- открыть View → Command Bar, вставить этот файл целиком и нажать Enter.
--- Ожидаемый вывод в окне Output — пять строк «OK» и строка «Все проверки пройдены».
+-- Ожидаемый вывод в окне Output — шесть строк «OK» и строка «Все проверки пройдены».
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +28,7 @@ local IncomeMath = require(shared.Formulas.IncomeMath)
 local EcosystemMath = require(shared.Formulas.EcosystemMath)
 local PlacementMath = require(shared.Formulas.PlacementMath)
 local Network = require(shared.Network)
+local ProfileSchema = require(shared.ProfileSchema)
 
 check("SpawnMath.spawnChance(80)", SpawnMath.spawnChance(80), 0.4)
 check("IncomeMath.objectCost Tree №3", IncomeMath.objectCost("Tree", 2).Seeds, 17)
@@ -35,6 +36,12 @@ check("EcosystemMath.compute пустого участка", EcosystemMath.compu
 check(
 	"PlacementMath.canPlace",
 	PlacementMath.canPlace("Tree", -48, 24, 0, {}, { Forest = true }),
+	true
+)
+
+check(
+	"ProfileSchema: профиль нового игрока",
+	ProfileSchema.isValid(ProfileSchema.createDefault()),
 	true
 )
 

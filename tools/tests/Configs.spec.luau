@@ -5,6 +5,7 @@ local Creatures = require("../../src/shared/Configs/Creatures")
 local Economy = require("../../src/shared/Configs/Economy")
 local EcosystemConfig = require("../../src/shared/Configs/Ecosystem")
 local Objects = require("../../src/shared/Configs/Objects")
+local PlacementMath = require("../../src/shared/Formulas/PlacementMath")
 local PlotConfig = require("../../src/shared/Configs/Plot")
 local SpawnConfig = require("../../src/shared/Configs/Spawn")
 local TestKit = require("./TestKit")
@@ -173,9 +174,37 @@ TestKit.group("Конфиги: Objects", function()
 	TestKit.test(
 		"стартовые объекты существуют и стоят в стартовом биоме",
 		function()
-			for _, id in EcosystemConfig.STARTER_OBJECTS do
+			for _, starter in EcosystemConfig.STARTER_OBJECTS do
+				local id = starter.type
 				TestKit.isTrue(Objects[id] ~= nil, id)
 				TestKit.equal(Biomes[Objects[id].biome].order, 1, id)
+			end
+		end
+	)
+
+	TestKit.test(
+		"стартовые объекты встают на участок нового игрока без пересечений",
+		function()
+			local placed = {}
+			for index, starter in EcosystemConfig.STARTER_OBJECTS do
+				local ok, reason = PlacementMath.canPlace(
+					starter.type,
+					starter.x,
+					starter.z,
+					starter.rot,
+					placed,
+					{ Forest = true }
+				)
+				TestKit.equal(reason, nil, `№{index} {starter.type}`)
+				TestKit.isTrue(ok, `№{index} {starter.type}`)
+				table.insert(placed, {
+					uid = `s{index}`,
+					type = starter.type,
+					x = starter.x,
+					z = starter.z,
+					rot = starter.rot,
+					level = 1,
+				})
 			end
 		end
 	)

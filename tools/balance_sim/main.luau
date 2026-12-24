@@ -119,7 +119,8 @@ end
 local function newRun()
 	local objects = {}
 	local objectCounts = {}
-	for _, id in EcosystemConfig.STARTER_OBJECTS do
+	for _, starter in EcosystemConfig.STARTER_OBJECTS do
+		local id = starter.type
 		table.insert(objects, { type = id, level = 1 })
 		objectCounts[id] = (objectCounts[id] or 0) + 1
 	end

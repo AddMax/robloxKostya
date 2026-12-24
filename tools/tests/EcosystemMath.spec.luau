@@ -42,8 +42,8 @@ TestKit.group("EcosystemMath.compute", function()
 
 	TestKit.test("стартовые объекты нового игрока", function()
 		local objects = {}
-		for _, objectType in EcosystemConfig.STARTER_OBJECTS do
-			table.insert(objects, { type = objectType, level = 1 })
+		for _, starter in EcosystemConfig.STARTER_OBJECTS do
+			table.insert(objects, { type = starter.type, level = 1 })
 		end
 		-- Tree ×2, Rock, Flower
 		TestKit.same(EcosystemMath.compute(objects), {

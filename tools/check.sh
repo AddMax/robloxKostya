@@ -24,6 +24,7 @@ step "Типы (luau-lsp)" luau-lsp analyze \
 	--definitions=globalTypes.d.luau \
 	--sourcemap=sourcemap.json \
 	--ignore="tools/**" \
+	--ignore="vendor/**" \
 	src
 step "Тесты (Lune)" lune run tools/tests/run
 

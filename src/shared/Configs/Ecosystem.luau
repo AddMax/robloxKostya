@@ -18,6 +18,13 @@ local BASE: Types.EcosystemParams = {
 -- Sunlight не входит: это ось «свет — тень», а не «лучше — хуже».
 local ATTRACTIVE_PARAMS: { Types.Param } = { "Water", "Greenery", "Shelter", "Flowers" }
 
+local STARTER_OBJECTS: { Types.StarterObject } = {
+	{ type = "Tree", x = -72, z = 36, rot = 0 },
+	{ type = "Tree", x = -58, z = 38, rot = 0 },
+	{ type = "Rock", x = -70, z = 26, rot = 0 },
+	{ type = "Flower", x = -58, z = 28, rot = 0 },
+}
+
 return deepFreeze({
 	-- Границы значения любого параметра
 	PARAM_MIN = 0,
@@ -32,6 +39,7 @@ return deepFreeze({
 	-- Множитель загрязнения в формуле привлекательности
 	POLLUTION_PENALTY = 2,
 
-	-- Объекты, стоящие на участке нового игрока
-	STARTER_OBJECTS = { "Tree", "Tree", "Rock", "Flower" },
+	-- Объекты, стоящие на участке нового игрока: тип, угол области в studs и поворот.
+	-- Стоят в середине зоны Forest, рядом с точкой появления игрока.
+	STARTER_OBJECTS = STARTER_OBJECTS,
 })

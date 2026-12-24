@@ -66,6 +66,14 @@ export type SavedObject = {
 	level: number,
 }
 
+-- Объект, который стоит на участке нового игрока. Поля — как у SavedObject.
+export type StarterObject = {
+	type: string,
+	x: number,
+	z: number,
+	rot: number,
+}
+
 -- Прирученное существо в профиле игрока. Редкость и доход берутся из конфига по type.
 export type OwnedCreature = {
 	uid: string,
@@ -117,6 +125,27 @@ export type PlayerData = {
 	-- Последние идентификаторы покупок за Robux, чтобы товар не выдался дважды
 	PurchaseIds: { string },
 	Stats: PlayerStats,
+}
+
+-- Сведения об участке, которые видят все игроки сервера
+export type PlotPublicState = {
+	ownerUserId: number,
+}
+
+-- Состояние, которое сервер отправляет клиенту: часть профиля и общие сведения сервера.
+-- Ключи Plots — номера участков строкой.
+export type ClientState = {
+	Coins: number,
+	Gems: number,
+	Resources: ResourceMap,
+	Objects: { SavedObject },
+	Creatures: { OwnedCreature },
+	Biomes: { BiomeId },
+	Rebirths: number,
+	Daily: DailyState,
+	Quests: { [string]: QuestState },
+	Settings: Settings,
+	Plots: { [string]: PlotPublicState },
 }
 
 -- Действия, которые клиент может запросить через канал Action

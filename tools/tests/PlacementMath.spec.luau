@@ -6,7 +6,7 @@ local TestKit = require("./TestKit")
 
 local NAN = 0 / 0
 
--- Forest занимает x от −72 до −24 и z от 0 до 48; Pond — соседняя зона с x от −24 до 24
+-- Forest занимает x от −96 до −32 и z от 0 до 64; Pond — соседняя зона с x от −32 до 32
 local FOREST_ONLY = { Forest = true }
 local FOREST_AND_POND = { Forest = true, Pond = true }
 
@@ -57,8 +57,8 @@ TestKit.group("PlacementMath.biomeAt", function()
 	TestKit.test("точка внутри зоны", function()
 		TestKit.equal(PlacementMath.biomeAt(-48, 24), "Forest")
 		TestKit.equal(PlacementMath.biomeAt(0, 24), "Pond")
-		TestKit.equal(PlacementMath.biomeAt(48, 24), "Meadow")
-		TestKit.equal(PlacementMath.biomeAt(48, -24), "Cave")
+		TestKit.equal(PlacementMath.biomeAt(64, 24), "Meadow")
+		TestKit.equal(PlacementMath.biomeAt(64, -24), "Cave")
 		TestKit.equal(PlacementMath.biomeAt(0, -24), "Beach")
 		TestKit.equal(PlacementMath.biomeAt(-48, -24), "NightForest")
 	end)
@@ -66,18 +66,18 @@ TestKit.group("PlacementMath.biomeAt", function()
 	TestKit.test(
 		"нижняя граница зоны включена, верхняя — нет",
 		function()
-			TestKit.equal(PlacementMath.biomeAt(-72, 0), "Forest")
-			TestKit.equal(PlacementMath.biomeAt(-24, 0), "Pond")
-			TestKit.equal(PlacementMath.biomeAt(-24.001, 0), "Forest")
+			TestKit.equal(PlacementMath.biomeAt(-96, 0), "Forest")
+			TestKit.equal(PlacementMath.biomeAt(-32, 0), "Pond")
+			TestKit.equal(PlacementMath.biomeAt(-32.001, 0), "Forest")
 			TestKit.equal(PlacementMath.biomeAt(-48, -0.001), "NightForest")
 		end
 	)
 
 	TestKit.test("точка вне участка — nil", function()
-		TestKit.equal(PlacementMath.biomeAt(72, 24), nil)
-		TestKit.equal(PlacementMath.biomeAt(-72.001, 24), nil)
-		TestKit.equal(PlacementMath.biomeAt(0, 48), nil)
-		TestKit.equal(PlacementMath.biomeAt(0, -48.001), nil)
+		TestKit.equal(PlacementMath.biomeAt(96, 24), nil)
+		TestKit.equal(PlacementMath.biomeAt(-96.001, 24), nil)
+		TestKit.equal(PlacementMath.biomeAt(0, 64), nil)
+		TestKit.equal(PlacementMath.biomeAt(0, -64.001), nil)
 		TestKit.equal(PlacementMath.biomeAt(1e6, 1e6), nil)
 		TestKit.equal(PlacementMath.biomeAt(NAN, 0), nil)
 	end)
@@ -117,8 +117,8 @@ TestKit.group("PlacementMath.canPlace", function()
 	TestKit.test(
 		"объект вплотную к краю участка помещается",
 		function()
-			expectAllowed("Tree", -72, 0, 0, {}, FOREST_ONLY, "ближний угол")
-			expectAllowed("Tree", -72, 44, 0, {}, FOREST_ONLY, "дальний край по z")
+			expectAllowed("Tree", -96, 0, 0, {}, FOREST_ONLY, "ближний угол")
+			expectAllowed("Tree", -96, 60, 0, {}, FOREST_ONLY, "дальний край по z")
 		end
 	)
 
@@ -128,7 +128,7 @@ TestKit.group("PlacementMath.canPlace", function()
 			expectRejected(
 				"InvalidPosition",
 				"Tree",
-				-76,
+				-100,
 				24,
 				0,
 				{},
@@ -138,7 +138,7 @@ TestKit.group("PlacementMath.canPlace", function()
 			expectRejected(
 				"InvalidPosition",
 				"Tree",
-				-74,
+				-98,
 				24,
 				0,
 				{},
@@ -148,8 +148,8 @@ TestKit.group("PlacementMath.canPlace", function()
 			expectRejected(
 				"InvalidPosition",
 				"Tree",
-				-72,
-				46,
+				-96,
+				62,
 				0,
 				{},
 				FOREST_ONLY,
@@ -172,8 +172,8 @@ TestKit.group("PlacementMath.canPlace", function()
 	TestKit.test(
 		"объект на стыке открытого и закрытого биома",
 		function()
-			expectRejected("BiomeLocked", "Tree", -26, 24, 0, {}, FOREST_ONLY)
-			expectAllowed("Tree", -26, 24, 0, {}, FOREST_AND_POND)
+			expectRejected("BiomeLocked", "Tree", -34, 24, 0, {}, FOREST_ONLY)
+			expectAllowed("Tree", -34, 24, 0, {}, FOREST_AND_POND)
 		end
 	)
 
